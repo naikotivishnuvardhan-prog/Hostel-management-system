@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    {% extends "base.html" %}
+
+    {% block title %}Owner Dashboard{% endblock %}
+
+    {% block content %}
+
+    {% if dashboard %}
+
+    <h1 class="section-title">Owner Dashboard</h1>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h3>Total Residents</h3>
+            <h1>{{ residents|length }}</h1>
+        </div>
+
+        <div class="stat-card">
+            <h3>Paid Amount</h3>
+            <h1>₹{{ paid_total }}</h1>
+        </div>
+
+        <div class="stat-card">
+            <h3>Pending Amount</h3>
+            <h1>₹{{ pending_total }}</h1>
+        </div>
+
+        <div class="stat-card">
+            <h3>Upcoming Reminders</h3>
+            <h1>{{ reminders|length }}</h1>
+        </div>
+
+    </div>
+
+
+    <h2 class="section-title">Rent Reminders</h2>
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <tr>
+                <th>member</th>
+                <th>Phone</th>
+                <th>Room</th>
+                <th>Rent</th>
+                <th>Due Date</th>
+                <th>Reminder</th>
+                <th>Payment Due</th>
+               
+            </tr>
+
+            {% for item in reminders %}
+
+            <tr>
+                <td>{{ item.resident.name }}</td>
+                <td>{{ item.resident.phone }}</td>
+                <td>{{ item.resident.room.room_number }}</td>
+                <td>₹{{ item.resident.room.rent }}</td>
+                <td>{{ item.due_date }}</td>
+                
+
+                <td>
+                    {% if item.days_left == 0 %}
+                    Due today
+                    {% else %}
+                    {{ item.days_left }} days left
+                    {% endif %}
+                </td>
+                <td><a href="/member?phone={{item.resident.phone}}">PAY</a></td>
+                
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="6">No upcoming reminders.</td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+
+    <h2 class="section-title">Resident Details</h2>
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <tr>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Floor</th>
+                <th>Room</th>
+                <th>Sharing</th>
+                <th>Joining Date</th>
+                <th>Monthly Rent</th>
+
+                
+                
+            </tr>
+
+            {% for resident in residents %}
+
+            <tr>
+                <td>{{ resident.name }}</td>
+                <td>{{ resident.phone }}</td>
+                <td>{{ resident.email }}</td>
+                <td>{{ resident.room.floor }}</td>
+                <td>{{ resident.room.room_number }}</td>
+                <td>{{ resident.room.sharing }}</td>
+                <td>{{ resident.join_date }}</td>
+                <td>₹{{ resident.room.rent }}</td>
+               
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="8">No residents registered.</td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+
+    <h2 class="section-title">Payment Management</h2>
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <tr>
+                <th>Name</th>
+                <th>Month</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Transaction ID</th>
+                <th>Action</th>
+            </tr>
+
+            {% for payment in payments %}
+
+            <tr>
+                <td>{{ payment.resident.name }}</td>
+                <td>{{ payment.payment_month }}</td>
+                <td>₹{{ payment.amount }}</td>
+                <td>
+                    <span class="{{ 'paid' if payment.status == 'Paid' else 'pending' }}">
+                        {{ payment.status }}
+                    </span>
+                </td>
+
+                <td>{{ payment.transaction_id or '-' }}</td>
+
+                <td>
+
+                    {% if payment.status != "Paid" %}
+
+                    <form action="/payment/paid/{{ payment.id }}" method="POST">
+
+                        <input type="text" name="transaction_id" placeholder="UPI reference (optional)">
+
+                        <button type="submit" class="small-btn">
+                            Mark Paid
+                        </button>
+
+                    </form>
+
+                    {% else %}
+
+                    Completed
+
+                    {% endif %}
+
+                </td>
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="6">No payments available.</td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+
+    {% elif payment_history %}
+
+    <h1 class="section-title">Payment History</h1>
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <tr>
+                <th>member</th>
+                <th>Room</th>
+                <th>Month</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Payment Date</th>
+            </tr>
+
+            {% for payment in payments %}
+
+            <tr>
+                <td>{{ payment.resident.name }}</td>
+                <td>{{ payment.resident.room.room_number }}</td>
+                <td>{{ payment.payment_month }}</td>
+                <td>₹{{ payment.amount }}</td>
+                <td>{{ payment.status }}</td>
+                <td>{{ payment.payment_date or '-' }}</td>
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="6">No payment history found.</td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+
+    {% else %}
+
+    <h1 class="section-title">Floor-wise Room Availability</h1>
+
+    {% for floor, rooms in floors.items() %}
+
+    <h2 class="floor-heading">Floor {{ floor }}</h2>
+
+    <div class="room-grid">
+
+        {% for item in rooms %}
+
+        <div class="room-card">
+
+            <h3>Room {{ item.room.room_number }}</h3>
+
+            <p>{{ item.room.sharing }} Sharing</p>
+
+            <p>Rent: ₹{{ item.room.rent }}</p>
+
+            <p>Occupied: {{ item.occupied }}/{{ item.room.capacity }}</p>
+
+            <p>Available Beds: {{ item.available }}</p>
+
+            <div class="occupancy-bar">
+                <div style="width: {{ (item.occupied / item.room.capacity) * 100 }}%;"></div>
+            </div>
+
+            <span class="{{ 'available' if item.available > 0 else 'full' }}">
+                {{ 'Available' if item.available > 0 else 'Full' }}
+            </span>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% endfor %}
+
+    {% endif %}
+
+    {% endblock %}
+</body>
+
+</html>

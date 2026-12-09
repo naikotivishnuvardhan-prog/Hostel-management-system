@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+
+    {% extends "base.html" %}
+
+    {% block title %}Hostel Registration{% endblock %}
+
+    {% block content %}
+
+    <div class="form-wrapper">
+
+        <h1>Hostel Registration</h1>
+
+        <p>Enter your details and select your preferred hostel room.</p>
+
+
+        <!-- STUDENT DETAILS AND FLOOR SELECTION -->
+
+        <form action="/apply" method="GET">
+
+            <label>Full Name</label>
+
+            <input type="text" name="name" placeholder="Enter your full name" value="{{ name }}" required>
+
+            <label>Mobile Number</label>
+
+            <input type="tel" name="phone" pattern="[0-9]{10}" maxlength="10" placeholder="Enter 10 digit mobile number"
+                value="{{ phone }}" required>
+
+            <label>Email Address</label>
+
+            <input type="email" name="email" placeholder="Enter your email" value="{{ email }}" required>
+
+            <label>Joining Date</label>
+
+            <input type="date" name="join_date" max="{{ today }}"
+                value="{{ join_date.isoformat() if join_date else '' }}" required>
+
+            <label>Select Floor</label>
+
+            <select name="floor" required>
+
+                <option value="">Choose Floor</option>
+
+                {% for f in range(1, 6) %}
+
+                <option value="{{ f }}" {% if selected_floor==f %}selected{% endif %}>
+                    Floor {{ f }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            <button type="submit">
+                Show Available Rooms
+            </button>
+
+        </form>
+
+
+        <!-- AVAILABLE ROOM SELECTION -->
+
+        {% if selected_floor %}
+
+        <div class="room-selection">
+
+            <h2>Available Rooms - Floor {{ selected_floor }}</h2>
+
+            {% if rooms %}
+
+            <form action="/apply" method="POST">
+
+                <!-- Preserve student details without displaying them again -->
+
+                <input type="hidden" name="name" value="{{ name }}">
+
+                <input type="hidden" name="phone" value="{{ phone }}">
+
+                <input type="hidden" name="email" value="{{ email }}">
+
+                <input type="hidden" name="join_date" value="{{ join_date.isoformat() if join_date else '' }}">
+
+                <label>Select Your Room</label>
+
+                <select name="room_id" required>
+
+                    <option value="">Choose an available room</option>
+
+                    {% for room in rooms %}
+
+                    <option value="{{ room.id }}">
+
+                        Room {{ room.room_number }}
+                        - {{ room.sharing }} Sharing
+                        - ₹{{ room.rent }}/month
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <button type="submit">
+                    Submit Application
+                </button>
+
+            </form>
+
+            {% else %}
+
+            <p class="warning">
+                No available rooms on Floor {{ selected_floor }}.
+                Please select another floor.
+            </p>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    {% endblock %}
+
+</body>
+
+</html>

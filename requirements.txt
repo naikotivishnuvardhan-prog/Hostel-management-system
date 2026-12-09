@@ -1,0 +1,5 @@
+uvicorn 
+fastapi
+sqlalchemy
+python-multipart
+jinja2

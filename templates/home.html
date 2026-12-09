@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    {% extends "base.html" %}
+
+    {% block title %}Hostel Dashboard{% endblock %}
+
+    {% block content %}
+
+    <section class="hero">
+
+        <div>
+            <p class="eyebrow">HOSTEL MANAGEMENT SYSTEM</p>
+
+            <h1>Manage Your Hostel<br>Smartly & Easily</h1>
+
+            <p>
+                Manage rooms, Members, monthly rent,
+                occupancy and payments in one place.
+            </p>
+
+            <a href="/apply" class="btn">Apply for Hostel</a>
+
+            <a href="/owner" class="btn secondary">Owner Dashboard</a>
+        </div>
+
+    </section>
+
+
+    <h2 class="section-title">Hostel Overview</h2>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h3>Total Floors</h3>
+            <h1>5</h1>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Rooms</h3>
+            <h1>{{ total_rooms }}</h1>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Members</h3>
+            <h1>{{ total_students }}</h1>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Beds</h3>
+            <h1>{{ total_beds }}</h1>
+        </div>
+
+        <div class="stat-card">
+            <h3>Available Beds</h3>
+            <h1>{{ available_beds }}</h1>
+        </div>
+
+    </div>
+
+
+    <div class="action-section">
+
+        <h2>Quick Actions</h2>
+
+        <div class="action-grid">
+
+            <a href="/apply" class="action-card">
+                <h3>Registration</h3>
+                <p>Apply for a hostel room.</p>
+            </a>
+
+            <a href="/rooms" class="action-card">
+                <h3>Room Availability</h3>
+                <p>Check floor-wise rooms.</p>
+            </a>
+
+            <a href="/owner" class="action-card">
+                <h3>Owner Dashboard</h3>
+                <p>Manage students and rent.</p>
+            </a>
+
+            <a href="/payments" class="action-card">
+                <h3>Payment History</h3>
+                <p>Check hostel fee records.</p>
+            </a>
+
+        </div>
+
+    </div>
+
+    {% endblock %}
+</body>
+
+</html>

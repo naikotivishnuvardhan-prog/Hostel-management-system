@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    {% extends "base.html" %}
+
+    {% block title %}Members Dashboard{% endblock %}
+
+    {% block content %}
+
+    <h1 class="section-title">Members Dashboard</h1>
+
+    {% if reminder and (not payment or payment.status != "Paid") %}
+
+    <div class="reminder-box">
+
+        <h2>Hostel Rent Reminder!</h2>
+
+        <p>
+            Your hostel rent of ₹{{ resident.room.rent }}
+            is due on {{ due_date }}.
+        </p>
+
+        <p>
+            {% if days_left == 0 %}
+            Your payment is due today.
+            {% else %}
+            Only {{ days_left }} days remaining.
+            {% endif %}
+        </p>
+
+    </div>
+
+    {% endif %}
+
+
+    <div class="student-card">
+
+        <h2>Personal Information</h2>
+
+        <p><strong>Name:</strong> {{ resident.name }}</p>
+
+        <p><strong>Phone:</strong> {{ resident.phone }}</p>
+
+        <p><strong>Email:</strong> {{ resident.email }}</p>
+
+        <p><strong>Joining Date:</strong> {{ resident.join_date }}</p>
+
+    </div>
+
+
+    <div class="student-card">
+
+        <h2>Room Information</h2>
+
+        <p><strong>Floor:</strong> {{ resident.room.floor }}</p>
+
+        <p><strong>Room Number:</strong> {{ resident.room.room_number }}</p>
+
+        <p><strong>Sharing:</strong> {{ resident.room.sharing }}</p>
+
+        <p><strong>Monthly Rent:</strong> ₹{{ resident.room.rent }}</p>
+
+    </div>
+
+
+    <div class="student-card">
+
+        <h2>Monthly Rent Payment</h2>
+
+        <p><strong>Next Due Date:</strong> {{ due_date }}</p>
+
+        <p><strong>Amount:</strong> ₹{{ resident.room.rent }}</p>
+
+        {% if payment and payment.status == "Paid" %}
+
+        <p class="paid">Payment Completed</p>
+
+        {% else %}
+
+        {% if not payment %}
+
+        <form action="/payment/create/{{ resident.id }}" method="POST">
+
+            <button type="submit">
+                Generate Monthly Bill
+            </button>
+
+        </form>
+
+        {% else %}
+
+        <p class="pending">Payment Pending</p>
+
+        <a href="{{ upi_link }}" class="btn pay-btn">
+            Pay Through UPI
+        </a>
+
+        <p class="note">
+            Complete the UPI payment and share the transaction
+            reference with the hostel owner. Your payment will
+            remain pending until the owner verifies it.
+        </p>
+
+        {% endif %}
+
+        {% endif %}
+
+    </div>
+
+
+    <div class="student-card">
+
+        <h2>Payment History</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <tr>
+                    <th>Month</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Payment Date</th>
+                </tr>
+
+                {% for item in payments %}
+
+                <tr>
+                    <td>{{ item.payment_month }}</td>
+                    <td>₹{{ item.amount }}</td>
+                    <td>{{ item.status }}</td>
+                    <td>{{ item.payment_date or '-' }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="4">No payment history.</td>
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+    </div>
+
+    {% endblock %}
+</body>
+
+</html>
